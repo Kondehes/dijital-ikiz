@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dijital İkiz — Zihin Aynası</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#05070e">
+<style>
+:root{--bg:#05070e;--card:#0c1120;--card2:#121a30;--line:#1e2b4d;--txt:#eef3ff;--mut:#7f93bd;--cyan:#22d3ee;--vio:#a78bfa;--gold:#f59e0b;--ok:#22c55e;--red:#f43f5e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(circle at 50% 0%,#101935 0%,#05070e 58%);color:var(--txt);padding-bottom:84px;min-height:100vh}
+.top{position:sticky;top:0;z-index:20;background:rgba(5,7,14,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:15px;letter-spacing:1.2px;background:linear-gradient(90deg,var(--cyan),var(--vio));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
+.top p{font-size:10.5px;color:var(--mut)}
+.sync-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:var(--cyan)}
+.wrap{max-width:740px;margin:0 auto;padding:12px}
+.tab{display:none}.tab.active{display:block}
+.card{background:rgba(12,17,32,.86);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{font-size:13.5px;color:var(--cyan);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;letter-spacing:.3px}
+.orb-box{position:relative;display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+canvas#radarCanvas{width:280px;height:280px;max-width:100%}
+.arch-badge{margin-top:6px;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(167,139,250,.18));border:1px solid rgba(167,139,250,.4);font-size:13px;font-weight:800;color:#fff;letter-spacing:.4px}
+.arch-desc{font-size:12px;color:var(--mut);text-align:center;margin-top:6px;line-height:1.45;max-width:520px}
+.dna-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;width:100%}
+.dna-stat{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:8px;text-align:center}
+.dna-stat .k{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.dna-stat .v{font-size:16px;font-weight:800;margin-top:2px;color:var(--cyan)}
+.q-box{background:linear-gradient(145deg,#0f172e,#14132b);border:1px solid #2b3866;border-radius:14px;padding:14px;margin-bottom:10px}
+.q-tag{font-size:10px;font-weight:800;color:var(--vio);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px}
+.q-text{font-size:15px;font-weight:700;line-height:1.45;color:#fff}
+.opt{width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:13px;line-height:1.4;cursor:pointer;transition:.15s;display:block}
+.opt:hover,.opt:active{border-color:var(--cyan);background:#172442;transform:translateY(-1px)}
+.opt b{color:var(--cyan)}
+input,textarea{width:100%;background:#080d1a;border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:10px;font-size:13px;outline:none}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.btn{border:none;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:800;cursor:pointer;color:#05070e;background:var(--cyan);transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn-vio{background:var(--vio);color:#090617}
+.btn-gold{background:var(--gold);color:#090617}
+.btn-mut{background:#1c2845;color:var(--txt)}
+.btn-sm{padding:6px 10px;font-size:11px;border-radius:8px}
+.chat-log{max-height:52vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-right:2px}
+.msg{max-width:88%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-line}
+.msg.me{align-self:flex-end;background:#1b2c52;border:1px solid #2b457d;color:#fff;border-bottom-right-radius:4px}
+.msg.twin{align-self:flex-start;background:linear-gradient(145deg,#111830,#181230);border:1px solid rgba(167,139,250,.4);color:#eef3ff;border-bottom-left-radius:4px}
+.msg .who{font-size:10px;font-weight:800;color:var(--cyan);margin-bottom:4px;letter-spacing:.5px}
+.msg.twin .who{color:var(--vio)}
+.trace{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px;margin-bottom:8px}
+.trace .tq{font-size:12px;color:var(--mut);margin-bottom:4px}
+.trace .ta{font-size:13px;font-weight:700;color:#fff}
+.trace .td{font-size:10px;color:var(--cyan);margin-top:4px}
+.small{font-size:11px;color:var(--mut)}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(7,10,20,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px 10px}
+.nav button{background:none;border:none;color:var(--mut);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px}
+.nav button span{font-size:18px}
+.nav button.active{color:var(--cyan);font-weight:800}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>🧬 DİJİTAL İKİZ</h1>
+    <p id="topSub">Nöral Zihin Aynası • Şef</p>
+  </div>
+  <div class="sync-pill" id="syncPill">Senkron %0</div>
+</div>
+
+<div class="wrap">
+  <!-- TAB 1: ZIHIN AYNASI -->
+  <div id="tab-ayna" class="tab active">
+    <div class="card">
+      <h2>🌌 Zihin DNA'sı <span class="small" id="izSayisi">0 Nöral İz</span></h2>
+      <div class="orb-box">
+        <canvas id="radarCanvas" width="280" height="280"></canvas>
+        <div class="arch-badge" id="archAd">Henüz Kalibre Edilmedi</div>
+        <div class="arch-desc" id="archDesc">İkilemler sekmesinden ilk kararlarını ver; Zihin DNA'n ve sana özel arketipin canlı olarak şekillensin.</div>
+        <div class="dna-grid" id="dnaGrid"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔮 Anlık İkiz Yansıması <button class="btn btn-vio btn-sm" onclick="manifestoUret()">✨ AI Analiz</button></h2>
+      <div id="manifestoOut" class="small" style="line-height:1.55">En az 3 ikilem cevapladıktan sonra "AI Analiz"e bas; Dijital İkizin senin kör noktalarını, en güçlü silahını ve zihin haritanı filtresiz şekilde yüzüne söylesin.</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: IKILEMLER -->
+  <div id="tab-ikilem" class="tab">
+    <div class="card">
+      <h2>⚡ Karar & Karakter Kalibrasyonu
+        <button class="btn btn-mut btn-sm" onclick="sonrakiSoru()">⏭️ Pas</button>
+      </h2>
+      <div class="q-box">
+        <div class="q-tag" id="qTag">STRATEJİ İKİLEMİ</div>
+        <div class="q-text" id="qText">Yükleniyor...</div>
+      </div>
+      <div id="qOpts"></div>
+      <div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+        <div class="small" style="margin-bottom:6px">Ya da hiçbir şık seni anlatmıyorsa kendi hamleni yaz:</div>
+        <div class="row">
+          <input id="ozelCevap" placeholder="Ben olsam şunu yapardım...">
+          <button class="btn btn-vio" onclick="ozelCevapKaydet()">İşle</button>
+        </div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;margin-top:10px" onclick="aiIkilemUret()">🧠 Groq ile Yeni Özel İkilem Üret</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: IKIZINLE KONUS -->
+  <div id="tab-sohbet" class="tab">
+    <div class="card">
+      <h2>🪞 İkizinle Konuş <button class="btn btn-mut btn-sm" onclick="sohbetTemizle()">Temizle</button></h2>
+      <p class="small" style="margin-bottom:10px">Karşındaki senin Zihin DNA'nı ve karar geçmişini taşıyan daha soğukkanlı, filtresiz yansıman.</p>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="row" style="margin-bottom:8px;flex-wrap:wrap">
+        <button class="btn btn-mut btn-sm" onclick="hizliSor('Şu anki Zihin DNAma göre en büyük kör noktam ne?')">🎯 Kör Noktam</button>
+        <button class="btn btn-mut btn-sm" onclick="hizliSor('Önemli bir karar aşamasındayım, benim gibi ama daha soğukkanlı düşünerek bana 3 soru sor.')">⚖️ Karar Testi</button>
+        <button class="btn btn-mut btn-sm" onclick="hizliSor('5 yıl sonraki halim bugünkü bana tek bir sert tavsiye verse ne derdi?')">⏳ 5 Yıl Sonra</button>
+      </div>
+      <div class="row">
+        <input id="chatInp" placeholder="İkizine bir şey sor veya bir ikilem anlat..." onkeydown="if(event.key==='Enter')ikizeSor()">
+        <button class="btn" onclick="ikizeSor()">Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ARSIV & BULUT -->
+  <div id="tab-arsiv" class="tab">
+    <div class="card">
+      <h2>☁️ Anahtarlar & Bulut Hafıza</h2>
+      <p class="small" style="margin-bottom:8px">Groq anahtarı İkizinle Konuş + AI Analiz için; GitHub Token telefon ↔ tablet hafıza senkronizasyonu için.</p>
+      <input id="groqKey" type="password" placeholder="Groq API Key (gsk_...)" style="margin-bottom:8px">
+      <input id="ghTok" type="password" placeholder="GitHub Token (ghp_...)" style="margin-bottom:8px">
+      <button class="btn btn-mut" style="width:100%;margin-bottom:8px" onclick="anahtarKaydet()">🔑 Kaydet</button>
+      <div class="row">
+        <button class="btn" style="flex:1" onclick="bulutYedekle()">☁️ Hafızayı Yedekle</button>
+        <button class="btn btn-gold" style="flex:1" onclick="bulutCek()">📥 Hafızayı Çek</button>
+      </div>
+      <p class="small" id="syncNot" style="margin-top:8px"></p>
+    </div>
+
+    <div class="card">
+      <h2>🧠 Nöral İz Arşivi <button class="btn btn-mut btn-sm" onclick="ikiziSifirla()">Sıfırla</button></h2>
+      <div id="arsivListe"></div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="tabAc('ayna',this)"><span>🧬</span>Ayna</button>
+  <button onclick="tabAc('ikilem',this)"><span>⚡</span>İkilem</button>
+  <button onclick="tabAc('sohbet',this)"><span>🪞</span>İkizin</button>
+  <button onclick="tabAc('arsiv',this)"><span>☁️</span>Hafıza</button>
+</div>
+
+<script>
+const GH_USER = "Kondehes", GH_REPO = "dijital-ikiz";
+const EKSENLER = [
+  {k:"strateji", ad:"Strateji"},
+  {k:"cesaret", ad:"Cesaret"},
+  {k:"sogukkan", ad:"Soğukkan"},
+  {k:"sezgi", ad:"Sezgi"},
+  {k:"hirs", ad:"Hırs"},
+  {k:"ozgurluk", ad:"Özgürlük"}
+];
+
+const IKILEMLER = [
+  {tag:"GÜÇ & GİZLİLİK", q:"Önünde iki yol var: Herkesin alkışladığı ama kurallarını başkasının koyduğu bir zirve mi, yoksa kimsenin bilmediği ama tamamen senin yönettiğin bir alan mı?", opts:[
+    {t:"Tamamen kendi kurallarımı koyduğum gizli alan.", d:{ozgurluk:12, strateji:8, hirs:4}},
+    {t:"Önce herkesin bildiği zirveye çıkıp sonra kuralları içeriden değiştiririm.", d:{strateji:12, hirs:10, sogukkan:6}},
+    {t:"İkisini de reddeder, oyunu tamamen başka bir sahaya taşırım.", d:{cesaret:12, sezgi:10, ozgurluk:8}}
+  ]},
+  {tag:"RİSK & KARAR", q:"Bir fırsatta veriler %60 riskli diyor ama içgüdün 'tam zamanı' diye bağırıyor. Nasıl hareket edersin?", opts:[
+    {t:"Veriyi ezerim; küçük ama hızlı bir hamleyle sahayı test ederim.", d:{cesaret:10, sezgi:10, strateji:6}},
+    {t:"Duyguyu kapatır, net teyit gelene kadar kenarda beklerim.", d:{sogukkan:14, strateji:10}},
+    {t:"Riskin tamamını değil, sadece kaybı beni sarsmayacak kısmını masaya koyarım.", d:{strateji:12, sogukkan:8, cesaret:6}}
+  ]},
+  {tag:"KRİZ ANI", q:"En kritik anda planın tamamen çöktü ve etrafındakiler paniklemeye başladı. İlk tepkin ne olur?", opts:[
+    {t:"Sessizleşirim; herkes konuşurken 30 saniye içinde B planını kurarım.", d:{sogukkan:14, strateji:10}},
+    {t:"İnisiyatifi sertçe elime alır, ekibi tek bir hedefe kilitlerim.", d:{cesaret:12, hirs:8, sogukkan:6}},
+    {t:"Krizin içindeki gizli fırsatı ararım; kaos bazen en hızlı kestirmedir.", d:{sezgi:12, cesaret:10, ozgurluk:6}}
+  ]},
+  {tag:"ZAMAN & HIRS", q:"10 yıl sonra arkana baktığında seni en çok ne pişman eder?", opts:[
+    {t:"Yapabileceğim halde 'garanti olsun' diye küçük oynamış olmak.", d:{hirs:14, cesaret:10}},
+    {t:"Başkalarının beklentileri için kendi zamanımı harcamış olmak.", d:{ozgurluk:14, sezgi:6}},
+    {t:"Duygusal kararlar verip stratejik avantajımı erken kaybetmek.", d:{strateji:12, sogukkan:10}}
+  ]},
+  {tag:"İNSAN OKUMA", q:"Birinin sana karşı dürüst olmadığından şüphelendin ama elinde kesin kanıt yok. Ne yaparsın?", opts:[
+    {t:"Hiç belli etmem, ona küçük bir bilgi yemi bırakıp tepkisini izlerim.", d:{strateji:14, sogukkan:10}},
+    {t:"Doğrudan gözünün içine bakıp beklemediği bir soru sorarım.", d:{cesaret:12, sezgi:10}},
+    {t:"Mesafeyi sessizce açar, ona kritik hiçbir alanı bırakmam.", d:{sogukkan:10, ozgurluk:10, strateji:6}}
+  ]},
+  {tag:"USTALIK", q:"Sence gerçek üstünlük nereden gelir?", opts:[
+    {t:"Tek bir alanı herkesin bildiğinden on kat derin bilmekten.", d:{strateji:10, hirs:10, sogukkan:8}},
+    {t:"Farklı disiplinleri birleştirip kimsenin görmediği bağlantıyı kurmaktan.", d:{sezgi:14, ozgurluk:10}},
+    {t:"Kimsenin göze alamadığı anda soğukkanlılıkla tetiğe basabilmekten.", d:{cesaret:14, sogukkan:10}}
+  ]},
+  {tag:"BASKI", q:"Çok yorgun olduğun bir gün, kritik bir iş hâlâ masada duruyor. İçindeki ses ne der?", opts:[
+    {t:"Bugün yarım yamalak yapacağıma uyurum, yarın tam güçle bitiririm.", d:{sogukkan:10, strateji:10, ozgurluk:6}},
+    {t:"Sadece en kritik %20'lik çekirdeği bitirip masadan kalkarım.", d:{strateji:14, hirs:6}},
+    {t:"İrade yorgunlukta belli olur; bitirmeden kalkmam.", d:{hirs:14, cesaret:10}}
+  ]},
+  {tag:"REKABET", q:"Senden çok daha avantajlı başlayan bir rakiple aynı kulvardasın. Stratejin?", opts:[
+    {t:"Onun hızına değil zayıf noktasına odaklanırım; asimetrik oynarım.", d:{strateji:14, sezgi:8}},
+    {t:"Tempoyu öyle bir artırırım ki hata yapmaya mecbur kalır.", d:{hirs:12, cesaret:12}},
+    {t:"Rakibi tamamen umursamam; kendi çıtamı kırarsam zaten kazanırım.", d:{ozgurluk:12, sogukkan:10}}
+  ]},
+  {tag:"GECE DÜŞÜNCESİ", q:"Gece yarısı aklına çılgın ama zor bir fikir düştüğünde genellikle ne yaparsın?", opts:[
+    {t:"Hemen o gece ilk prototipini veya taslağını çıkarırım.", d:{cesaret:12, hirs:10, sezgi:8}},
+    {t:"Not alır, sabah soğuk kafayla gerçekten işe yarayıp yaramayacağını test ederim.", d:{sogukkan:12, strateji:10}},
+    {t:"Fikri kafamda en uç senaryoya kadar büyütür, sonra uygulanabilir parçasını keserim.", d:{sezgi:12, strateji:10, ozgurluk:6}}
+  ]},
+  {tag:"SADAKAT & SINIR", q:"Yakın bir arkadaşın büyük bir hata yapmak üzere ama tavsiyeni dinlemiyor. Tavrın?", opts:[
+    {t:"Gerçeği tek seferde net ve sert söyler, kararını ona bırakırım.", d:{sogukkan:10, cesaret:10, ozgurluk:8}},
+    {t:"Sonuçlarını kendi gözüyle göreceği bir soru sorup uyanmasını sağlarım.", d:{strateji:12, sezgi:10}},
+    {t:"Düşeceğini bilsem de yanında durur, kriz çıkınca toparlamasına yardım ederim.", d:{cesaret:8, sezgi:8, hirs:6}}
+  ]},
+  {tag:"ÖZGÜRLÜK", q:"Sana sınırsız konfor ama tamamen önceden yazılmış bir hayat sunulsa?", opts:[
+    {t:"Asla kabul etmem; belirsizlik olmadan yaşamanın tadı yok.", d:{ozgurluk:16, cesaret:10}},
+    {t:"Konforu alır, arka planda kendi gizli projelerimi finanse etmek için kullanırım.", d:{strateji:14, hirs:10}},
+    {t:"Sadece belli bir süre kullanır, güçlenince sistemden çıkarım.", d:{sogukkan:10, strateji:10, ozgurluk:8}}
+  ]},
+  {tag:"SEZGİ", q:"Hiç tanımadığın bir ortama girdiğinde ilk 2 dakikada neye dikkat edersin?", opts:[
+    {t:"Kimin gerçekten gücü elinde tuttuğuna ve odadaki sessiz dengelere.", d:{strateji:14, sezgi:10}},
+    {t:"İnsanların beden diline, bakışlarına ve sakladıkları enerjiye.", d:{sezgi:14, sogukkan:8}},
+    {t:"Çıkış kapılarına, masadaki fırsatlara ve kimin iş bitirici olduğuna.", d:{hirs:10, strateji:10, cesaret:6}}
+  ]}
+];
+
+let state = JSON.parse(localStorage.getItem("dijital_ikiz_v1") || "null") || {
+  dna: {strateji:50, cesaret:50, sogukkan:50, sezgi:50, hirs:50, ozgurluk:50},
+  izler: [],
+  chat: [],
+  manifesto: "",
+  qIdx: 0,
+  ozelSorular: []
+};
+const save = () => localStorage.setItem("dijital_ikiz_v1", JSON.stringify(state));
+
+function getArketip() {
+  if (state.izler.length === 0) return {ad:"Kalibrasyon Bekleniyor", desc:"İlk birkaç ikilemi cevapla; Zihin Aynası seni tanımaya başlasın."};
+  const d = state.dna;
+  const sirali = Object.entries(d).sort((a,b) => b[1] - a[1]);
+  const top1 = sirali[0][0], top2 = sirali[1][0];
+  const pair = [top1, top2].sort().join("+");
+  const harita = {
+    "sogukkan+strateji": {ad:"🏛️ Gölge Stratejist", desc:"Gürültünün içinde sessiz kalan, hamlesini duygularla değil soğuk hesapla yapan satranç zihni."},
+    "cesaret+strateji": {ad:"⚔️ Taktik Komutan", desc:"Riski körü körüne değil hesaplayarak alan; fırsat penceresi açıldığında tereddüt etmeden giren lider."},
+    "ozgurluk+strateji": {ad:"🗝️ Bağımsız Mimar", desc:"Başkasının oyununda piyon olmayı reddeden, kendi sistemini sıfırdan kurup yöneten zihin."},
+    "hirs+strateji": {ad:"👑 Sessiz İmparator", desc:"Büyük hedefleri yüksek sesle anlatmak yerine planlı adımlarla tek tek fetheden odak makinesi."},
+    "cesaret+sezgi": {ad:"⚡ Kaos Kâşifi", desc:"Herkesin duraksadığı belirsizlik anlarında içgüdüsüyle doğru kapıyı bulan keskin refleks."},
+    "ozgurluk+sezgi": {ad:"🌌 Sınır Tanımaz Vizyoner", desc:"Kalıpların dışından bakan, farklı dünyaları birleştirip benzersiz yollar çizen özgün karakter."},
+    "cesaret+hirs": {ad:"🔥 Fırtına Kırıcı", desc:"Zorluk büyüdükçe enerjisi artan, sınırlarını test etmekten beslenen yüksek voltajlı irade."},
+    "sogukkan+sezgi": {ad:"🦉 Sessiz Kâhin", desc:"İnsanları ve olayları birkaç saniyede okuyup telaşsızca en doğru pozisyonu alan derin gözlemci."}
+  };
+  return harita[pair] || {ad:"🧬 Hibrit Zihin", desc:`Baskın eksenlerin ${top1.toUpperCase()} ve ${top2.toUpperCase()}; tek bir kalıba sığmayan çok yönlü bir karar mekanizması.`};
+}
+
+function radarCiz() {
+  const c = document.getElementById("radarCanvas");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height, cx = W/2, cy = H/2, R = 98;
+  ctx.clearRect(0, 0, W, H);
+
+  // Arka ag halkalari
+  for (let r = 1; r <= 4; r++) {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI * 2 * i / 6) - Math.PI/2;
+      const x = cx + Math.cos(ang) * (R * r / 4);
+      const y = cy + Math.sin(ang) * (R * r / 4);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = "rgba(56,189,248,0.16)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  // Eksen cizgileri + etiketler
+  ctx.font = "bold 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  EKSENLER.forEach((e, i) => {
+    const ang = (Math.PI * 2 * i / 6) - Math.PI/2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
+    ctx.strokeStyle = "rgba(167,139,250,0.22)";
+    ctx.stroke();
+    const lx = cx + Math.cos(ang) * (R + 24);
+    const ly = cy + Math.sin(ang) * (R + 20);
+    ctx.fillStyle = "#9fb3db";
+    ctx.fillText(e.ad, lx, ly);
+  });
+
+  // DNA alani
+  ctx.beginPath();
+  EKSENLER.forEach((e, i) => {
+    const val = Math.max(15, Math.min(100, state.dna[e.k] || 50)) / 100;
+    const ang = (Math.PI * 2 * i / 6) - Math.PI/2;
+    const x = cx + Math.cos(ang) * R * val;
+    const y = cy + Math.sin(ang) * R * val;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, R);
+  grad.addColorStop(0, "rgba(34,211,238,0.48)");
+  grad.addColorStop(1, "rgba(167,139,250,0.25)");
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = "#22d3ee";
+  ctx.lineWidth = 2.2;
+  ctx.stroke();
+
+  // Noktalar
+  EKSENLER.forEach((e, i) => {
+    const val = Math.max(15, Math.min(100, state.dna[e.k] || 50)) / 100;
+    const ang = (Math.PI * 2 * i / 6) - Math.PI/2;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(ang) * R * val, cy + Math.sin(ang) * R * val, 4, 0, Math.PI*2);
+    ctx.fillStyle = "#fff";
+    ctx.fill();
+  });
+}
+
+function getAktifSoru() {
+  const tumu = IKILEMLER.concat(state.ozelSorular || []);
+  return tumu[state.qIdx % tumu.length];
+}
+
+function soruCiz() {
+  const s = getAktifSoru();
+  document.getElementById("qTag").innerText = s.tag || "ZİHİN İKİLEMİ";
+  document.getElementById("qText").innerText = s.q;
+  document.getElementById("qOpts").innerHTML = s.opts.map((o, idx) =>
+    `<button class="opt" onclick="cevapla(${idx})"><b>${String.fromCharCode(65+idx)})</b> ${o.t}</button>`
+  ).join("");
+}
+
+function cevapla(idx) {
+  const s = getAktifSoru();
+  const o = s.opts[idx];
+  for (const [k, v] of Object.entries(o.d || {})) {
+    state.dna[k] = Math.max(10, Math.min(100, (state.dna[k] || 50) + Math.round(v * 0.6)));
+  }
+  state.izler.unshift({
+    id: Date.now(),
+    q: s.q,
+    a: o.t,
+    tarih: new Date().toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"})
+  });
+  state.qIdx = (state.qIdx + 1) % (IKILEMLER.length + (state.ozelSorular || []).length);
+  save();
+  renderAll();
+}
+
+function ozelCevapKaydet() {
+  const inp = document.getElementById("ozelCevap");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  const s = getAktifSoru();
+  state.dna.ozgurluk = Math.min(100, state.dna.ozgurluk + 5);
+  state.dna.sezgi = Math.min(100, state.dna.sezgi + 4);
+  state.izler.unshift({
+    id: Date.now(),
+    q: s.q,
+    a: "[Özel Hamle] " + txt,
+    tarih: new Date().toLocaleString("tr-TR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"})
+  });
+  inp.value = "";
+  state.qIdx++;
+  save();
+  renderAll();
+}
+
+function sonrakiSoru() {
+  state.qIdx++;
+  save();
+  soruCiz();
+}
+
+function tabAc(ad, btn) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("tab-" + ad).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderAll();
+}
+
+function renderAll() {
+  const senkron = Math.min(100, Math.round((state.izler.length / 12) * 100));
+  document.getElementById("syncPill").innerText = `Senkron %${senkron}`;
+  document.getElementById("izSayisi").innerText = `${state.izler.length} Nöral İz`;
+
+  const arch = getArketip();
+  document.getElementById("archAd").innerText = arch.ad;
+  document.getElementById("archDesc").innerText = arch.desc;
+
+  document.getElementById("dnaGrid").innerHTML = EKSENLER.map(e => `
+    <div class="dna-stat"><div class="k">${e.ad}</div><div class="v">${state.dna[e.k]}</div></div>
+  `).join("");
+
+  if (state.manifesto) document.getElementById("manifestoOut").innerText = state.manifesto;
+
+  radarCiz();
+  soruCiz();
+  chatCiz();
+
+  document.getElementById("arsivListe").innerHTML = state.izler.length
+    ? state.izler.slice(0, 30).map(x => `
+        <div class="trace">
+          <div class="tq">${x.q}</div>
+          <div class="ta">↳ ${x.a}</div>
+          <div class="td">${x.tarih}</div>
+        </div>
+      `).join("")
+    : `<p class="small">Henüz nöral iz yok. İkilemler sekmesinden ilk kararını ver Şef.</p>`;
+}
+
+// GROQ DINAMIK MOTOR
+async function groqCagir(messages, maxTok=500, temp=0.6) {
+  const key = localStorage.getItem("ikiz_groq_key") || "";
+  if (!key) throw new Error("Önce Hafıza sekmesinden Groq API anahtarını kaydet Şef!");
+
+  let modeller = ["openai/gpt-oss-120b", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b", "llama-3.1-8b-instant"];
+  try {
+    const mr = await fetch("https://api.groq.com/openai/v1/models", { headers: { "Authorization": "Bearer " + key } });
+    if (mr.ok) {
+      const md = await mr.json();
+      const aktif = (md.data || []).map(m => m.id).filter(id => !/whisper|guard|tts|safeguard|orpheus/i.test(id));
+      const oncelik = ["gpt-oss-120b", "llama-4-maverick", "llama-4-scout", "qwen3-32b", "llama-3.3-70b", "gpt-oss-20b", "llama-3.1-8b"];
+      const sirali = [];
+      for (const o of oncelik) aktif.filter(id => id.toLowerCase().includes(o)).forEach(id => { if (!sirali.includes(id)) sirali.push(id); });
+      aktif.forEach(id => { if (!sirali.includes(id)) sirali.push(id); });
+      if (sirali.length) modeller = sirali;
+    }
+  } catch (_) {}
+
+  let hata = "";
+  for (const mdl of modeller) {
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({ model: mdl, temperature: temp, max_tokens: maxTok, messages })
+      });
+      const d = await r.json();
+      if (r.ok && d.choices?.[0]?.message?.content) return d.choices[0].message.content;
+      hata = d.error?.message || ("HTTP " + r.status);
+    } catch (e) { hata = e.message; }
+  }
+  throw new Error(hata || "Model yanıt vermedi.");
+}
+
+function profilOzeti() {
+  const arch = getArketip();
+  const iz = state.izler.slice(0, 6).map(x => `- Soru: ${x.q} | Karar: ${x.a}`).join("\n") || "Henüz karar yok.";
+  return `Arketip: ${arch.ad}\nZihin DNA: ${JSON.stringify(state.dna)}\nSon Kararlar:\n${iz}`;
+}
+
+async function manifestoUret() {
+  const out = document.getElementById("manifestoOut");
+  out.innerText = "🧬 Dijital İkiz nöral izlerini tarıyor...";
+  try {
+    const res = await groqCagir([
+      {role:"system", content:"Sen kullanıcının Dijital İkizisin (Zihin Aynası). Ona 'Şef' diye hitap et. Yağcılık yapma, klişe motivasyon cümleleri kurma. Keskin, zeki, filtresiz ve kısa yaz. Kusursuz Türkçe kullan."},
+      {role:"user", content: profilOzeti() + "\n\nBu profile göre 3 kısa başlıkta beni analiz et: 1) En Keskin Silahın 2) Gizli Kör Noktan 3) Sana Özel Zihin İmzası (tek vurucu cümle)."}
+    ], 450, 0.65);
+    state.manifesto = res;
+    save();
+    out.innerText = res;
+  } catch (e) { out.innerText = "Hata: " + e.message; }
+}
+
+async function aiIkilemUret() {
+  document.getElementById("qText").innerText = "🧠 Sana özel yeni bir ikilem üretiliyor...";
+  try {
+    const res = await groqCagir([
+      {role:"system", content:"Sadece geçerli JSON döndür, başka hiçbir açıklama yazma. Şema: {\"tag\":\"KISA BASLIK\",\"q\":\"Keskin psikolojik veya stratejik ikilem sorusu\",\"opts\":[{\"t\":\"Secenek 1\",\"d\":{\"strateji\":10,\"sogukkan\":8}},{\"t\":\"Secenek 2\",\"d\":{\"cesaret\":12,\"hirs\":8}},{\"t\":\"Secenek 3\",\"d\":{\"sezgi\":12,\"ozgurluk\":10}}]}"},
+      {role:"user", content: profilOzeti() + "\n\nBu profile göre daha önce sorulmamış, zekice ve zorlayıcı 1 adet Türkçe ikilem üret."}
+    ], 450, 0.8);
+    const m = res.match(/\{[\s\S]*\}/);
+    const obj = JSON.parse(m[0]);
+    state.ozelSorular = state.ozelSorular || [];
+    state.ozelSorular.push(obj);
+    state.qIdx = IKILEMLER.length + state.ozelSorular.length - 1;
+    save();
+    soruCiz();
+  } catch (e) {
+    alert("Üretilemedi: " + e.message);
+    soruCiz();
+  }
+}
+
+function chatCiz() {
+  const el = document.getElementById("chatLog");
+  if (!state.chat.length) {
+    el.innerHTML = `<div class="msg twin"><div class="who">🧬 DİJİTAL İKİZİN</div>Hoş geldin Şef. Ben senin daha soğukkanlı, filtresiz yansımanım. Aklındaki bir ikilemi, stratejiyi ya da kimseye sormadığın bir soruyu masaya bırak — senin zihninle düşünelim.</div>`;
+    return;
+  }
+  el.innerHTML = state.chat.map(m => `
+    <div class="msg ${m.r==='user'?'me':'twin'}">
+      <div class="who">${m.r==='user'?'SEN':'🧬 DİJİTAL İKİZİN'}</div>${m.c}
+    </div>
+  `).join("");
+  el.scrollTop = el.scrollHeight;
+}
+
+function hizliSor(txt) {
+  document.getElementById("chatInp").value = txt;
+  ikizeSor();
+}
+
+async function ikizeSor() {
+  const inp = document.getElementById("chatInp");
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+  state.chat.push({r:"user", c:txt});
+  chatCiz();
+  const el = document.getElementById("chatLog");
+  const bek = document.createElement("div");
+  bek.className = "msg twin";
+  bek.innerHTML = `<div class="who">🧬 DİJİTAL İKİZİN</div>Düşünüyorum...`;
+  el.appendChild(bek);
+  el.scrollTop = el.scrollHeight;
+
+  try {
+    const sys = `Sen kullanıcının Dijital İkizisin (Zihin Aynası). Ona 'Şef' diye hitap et. Asla sıradan bir yapay zeka asistanı gibi konuşma; onun kendi zihninin daha soğukkanlı, daha cesur ve tamamen dürüst yansıması gibi konuş. Kısa, vurucu, derin ve gerçekçi yanıtlar ver. Kusursuz Türkçe kullan.\n\nMEVCUT ZİHİN PROFİLİ:\n${profilOzeti()}`;
+    const gecmis = state.chat.slice(-8).map(m => ({role: m.r === "user" ? "user" : "assistant", content: m.c}));
+    const yanit = await groqCagir([{role:"system", content:sys}, ...gecmis], 550, 0.7);
+    state.chat.push({r:"assistant", c:yanit});
+    save();
+    chatCiz();
+  } catch (e) {
+    bek.innerHTML = `<div class="who">HATA</div>${e.message}`;
+  }
+}
+
+function sohbetTemizle() {
+  state.chat = []; save(); chatCiz();
+}
+
+function ikiziSifirla() {
+  if (!confirm("Dijital İkiz hafızasını tamamen sıfırlamak istiyor musun Şef?")) return;
+  state = {dna:{strateji:50,cesaret:50,sogukkan:50,sezgi:50,hirs:50,ozgurluk:50}, izler:[], chat:[], manifesto:"", qIdx:0, ozelSorular:[]};
+  save(); renderAll();
+}
+
+// ANAHTAR & BULUT SYNC
+function anahtarKaydet() {
+  const g = document.getElementById("groqKey").value.trim();
+  const t = document.getElementById("ghTok").value.trim();
+  if (g) localStorage.setItem("ikiz_groq_key", g);
+  if (t) localStorage.setItem("ikiz_gh_tok", t);
+  document.getElementById("syncNot").innerText = "✅ Anahtarlar kaydedildi.";
+}
+
+async function bulutYedekle() {
+  const tok = localStorage.getItem("ikiz_gh_tok") || "";
+  if (!tok) return alert("Önce GitHub Token kaydet Şef.");
+  const st = document.getElementById("syncNot");
+  st.innerText = "☁️ Yedekleniyor...";
+  try {
+    const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/ikiz_hafiza.json`;
+    const h = {"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json","Content-Type":"application/json"};
+    let sha = null;
+    const g = await fetch(url + "?ref=main", {headers:h});
+    if (g.ok) sha = (await g.json()).sha;
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(state, null, 2))));
+    const body = {message:"Dijital Ikiz hafiza yedegi", content:b64, branch:"main"};
+    if (sha) body.sha = sha;
+    const p = await fetch(url, {method:"PUT", headers:h, body:JSON.stringify(body)});
+    if (!p.ok) throw new Error("HTTP " + p.status);
+    st.innerText = "✅ Hafıza buluta yedeklendi (" + new Date().toLocaleTimeString("tr-TR") + ")";
+  } catch (e) { st.innerText = "❌ " + e.message; }
+}
+
+async function bulutCek() {
+  const tok = localStorage.getItem("ikiz_gh_tok") || "";
+  if (!tok) return alert("Önce GitHub Token kaydet Şef.");
+  const st = document.getElementById("syncNot");
+  st.innerText = "📥 Çekiliyor...";
+  try {
+    const url = `https://api.github.com/repos/${GH_USER}/${GH_REPO}/contents/ikiz_hafiza.json?ref=main`;
+    const g = await fetch(url, {headers:{"Authorization":"Bearer "+tok,"Accept":"application/vnd.github+json"}});
+    if (!g.ok) throw new Error("Kayıt bulunamadı (HTTP " + g.status + ")");
+    const j = await g.json();
+    state = JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));
+    save(); renderAll();
+    st.innerText = "✅ Hafıza buluttan geri yüklendi!";
+  } catch (e) { st.innerText = "❌ " + e.message; }
+}
+
+document.getElementById("groqKey").value = localStorage.getItem("ikiz_groq_key") || "";
+document.getElementById("ghTok").value = localStorage.getItem("ikiz_gh_tok") || "";
+renderAll();
+</script>
+</body>
+</html>
