@@ -1,0 +1,8 @@
+{
+  "name": "Dijital İkiz — Zihin Aynası",
+  "short_name": "Dijital İkiz",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#05070e",
+  "theme_color": "#05070e"
+}
